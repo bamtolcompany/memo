@@ -1,0 +1,245 @@
+/* style.css */
+
+:root {
+    --bg-color: #F8F9FA; /* Very light gray */
+    --primary-color: #0078D4; /* Modern Microsoft blue */
+    --primary-hover-color: #005A9E;
+    --text-color: #242424; /* Dark charcoal */
+    --text-secondary-color: #6c757d; /* Lighter gray for dates etc. */
+    --page-bg-color: #FFFFFF;
+    --border-color: #DEE2E6; /* Light, subtle border */
+    --shadow-color: rgba(0, 0, 0, 0.05);
+    --toolbar-bg-color: #FFFFFF;
+}
+
+body {
+    font-family: 'Malgun Gothic', 'Segoe UI', 'Dotum', 'sans-serif';
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased; /* Smoother fonts */
+    -moz-osx-font-smoothing: grayscale;
+}
+
+button, a.button {
+    background-color: transparent;
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    padding: 6px 12px;
+    border-radius: 5px; /* Slightly more rounded */
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.2s ease-in-out;
+    margin: 0 4px;
+}
+
+button:hover, a.button:hover {
+    background-color: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+}
+
+.header {
+    background-color: var(--toolbar-bg-color);
+    padding: 12px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.header h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.container {
+    padding: 24px;
+}
+
+button.delete-btn:hover {
+    background-color: #E53935;
+    border-color: #E53935;
+    color: white;
+}
+
+#memo-list {
+    margin-top: 0;
+    display: block;
+    background-color: var(--page-bg-color);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.memo-card {
+    background-color: transparent;
+    border: none;
+    border-bottom: 1px solid var(--border-color);
+    padding: 0;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    transition: background-color 0.15s ease-in-out;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+#memo-list .memo-card:last-child {
+    border-bottom: none;
+}
+
+.memo-card:hover {
+    background-color: #F8F9FA;
+    box-shadow: none;
+}
+
+.memo-card-link {
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    align-items: center;
+    flex-grow: 1;
+    padding: 16px;
+}
+
+.memo-card-link::before {
+    content: '📝'; /* More modern pencil icon */
+    margin-right: 16px;
+    font-size: 20px;
+    opacity: 0.8;
+}
+
+.memo-card-content {
+    flex-grow: 1;
+}
+
+.memo-card-content h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.memo-card-content p {
+    display: none; /* Hide content preview in list view */
+}
+
+.memo-card-footer {
+    display: flex;
+    align-items: center;
+    padding: 16px;
+    padding-left: 0;
+    margin: 0;
+    border: none;
+}
+
+.memo-date {
+    font-size: 14px;
+    color: var(--text-secondary-color);
+    white-space: nowrap;
+    margin-right: 16px;
+}
+
+#memo-title-header {
+    flex-grow: 1;
+    background: transparent;
+    border: none;
+    font-size: 16px;
+    padding: 8px;
+    margin-left: 20px;
+    border-radius: 5px;
+    font-weight: 500;
+}
+#memo-title-header:focus {
+    outline: none;
+    background: #EFEFEF;
+}
+
+.toolbar {
+    background: var(--toolbar-bg-color);
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.toolbar button {
+    background: transparent;
+    border: none;
+    border-radius: 5px;
+    font-size: 20px;
+    width: 36px;
+    height: 36px;
+    line-height: 36px;
+    text-align: center;
+    padding: 0;
+    margin: 0;
+    color: var(--text-secondary-color);
+}
+
+.toolbar button:hover {
+    background: #EFEFEF;
+    color: var(--text-color);
+}
+
+.toolbar select, .toolbar input[type="number"] {
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    padding: 6px 8px;
+    font-size: 14px;
+    margin: 0;
+    background: var(--page-bg-color);
+}
+.toolbar input[type="number"] {
+    width: 50px;
+}
+
+.editor-container {
+    padding: 32px;
+    overflow-y: auto;
+    height: calc(100vh - 105px); /* Full height minus headers */
+    background-color: var(--bg-color);
+    box-sizing: border-box;
+}
+
+textarea#text {
+    width: 100%;
+    max-width: 210mm; /* A4 width */
+    min-height: 297mm; /* A4 height */
+    margin: 0 auto;
+    display: block;
+    background: white;
+    border: none;
+    padding: 25mm; /* Document margins */
+    box-shadow: 0 4px 12px var(--shadow-color);
+    border-radius: 3px;
+    font-size: 12pt; /* Standard document font size */
+    line-height: 1.5;
+    box-sizing: border-box;
+    resize: none;
+    outline: none;
+    transition: box-shadow 0.2s ease-in-out;
+}
+textarea#text:focus {
+    box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+}
+#memo-title{
+    display: none;
+}
+.form-group{
+    display: none;
+}

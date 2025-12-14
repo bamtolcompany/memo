@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>밤톨 메모</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="header">
+        <h1>밤톨 메모</h1>
+        <a href="edit.html" class="button">새 메모</a>
+    </div>
+    <div class="container">
+        <div id="memo-list"></div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            renderMemoList();
+
+            document.getElementById('memo-list').addEventListener('click', function(e) {
+                if (e.target && e.target.matches('button.delete-btn')) {
+                    var memoId = e.target.getAttribute('data-id');
+                    if (confirm('정말로 이 메모를 삭제하시겠습니까?')) {
+                        var memos = JSON.parse(localStorage.getItem('memos')) || [];
+                        var updatedMemos = memos.filter(function(memo) {
+                            return memo.id != memoId;
+                        });
+                        localStorage.setItem('memos', JSON.stringify(updatedMemos));
+                        renderMemoList(); // Re-render the list
+                    }
+                }
+            });
+        });
+
+        function renderMemoList() {
+            var memos = JSON.parse(localStorage.getItem('memos')) || [];
+            var memoList = document.getElementById('memo-list');
+            memoList.innerHTML = ''; // Clear the list
+
+            // Sort memos by updatedAt timestamp in descending order (most recent first)
+            memos.sort(function(a, b) {
+                return (b.updatedAt || b.id) - (a.updatedAt || a.id);
+            });
+
+            memos.forEach(function(memo) {
+                var memoCard = document.createElement('div');
+                memoCard.className = 'memo-card';
+
+                var memoLink = document.createElement('a');
+                memoLink.href = 'edit.html?id=' + memo.id;
+                memoLink.className = 'memo-card-link';
+
+                var cardContent = document.createElement('div');
+                cardContent.className = 'memo-card-content';
+
+                var title = document.createElement('h3');
+                title.textContent = memo.title;
+                cardContent.appendChild(title);
+
+                if (memo.content) {
+                    var contentPreview = document.createElement('p');
+                    contentPreview.textContent = memo.content.substring(0, 100) + (memo.content.length > 100 ? '...' : '');
+                    cardContent.appendChild(contentPreview);
+                }
+
+                memoLink.appendChild(cardContent);
+
+                var cardFooter = document.createElement('div');
+                cardFooter.className = 'memo-card-footer';
+                
+                var date = new Date(memo.updatedAt || memo.id);
+                var dateString = date.getFullYear() + '. ' + (date.getMonth() + 1) + '. ' + date.getDate();
+                var dateSpan = document.createElement('span');
+                dateSpan.className = 'memo-date';
+                dateSpan.textContent = dateString;
+                cardFooter.appendChild(dateSpan);
+
+                var deleteBtn = document.createElement('button');
+                deleteBtn.textContent = '삭제';
+                deleteBtn.setAttribute('data-id', memo.id);
+                deleteBtn.className = 'delete-btn';
+                cardFooter.appendChild(deleteBtn);
+
+                memoCard.appendChild(memoLink);
+                memoCard.appendChild(cardFooter);
+                memoList.appendChild(memoCard);
+            });
+        }
+    </script>
+</body>
+</html>

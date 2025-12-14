@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>메모장</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="header">
+        <a href="index.html" class="button">&lt; 목록</a>
+        <input type="text" id="memo-title-header" placeholder="제목을 입력하세요..." onchange="document.getElementById('memo-title').value = this.value" onkeyup="document.getElementById('memo-title').value = this.value">
+    </div>
+
+    <div class="toolbar">
+        <div class="toolbar-group">
+            <button id="save-btn" title="저장">💾</button>
+            <button id="delete-btn" class="delete-btn" title="삭제">🗑️</button>
+            <button onclick="saveTextAsFile()" title=".txt로 저장">.txt</button>
+        </div>
+        <div class="toolbar-group">
+            <select id="fontfamily">
+                <option value="'Malgun Gothic', sans-serif" selected>맑은 고딕</option>
+                <option value="'Gulim', sans-serif">굴림</option>
+                <option value="'Dotum', sans-serif">돋움</option>
+                <option value="'Gungsuh', serif">궁서</option>
+            </select>
+            <input type="number" value="16" id="fontsize" min="1" title="글자 크기">
+        </div>
+        <div class="toolbar-group">
+            <button onclick="document.getElementById('text').style.textAlign = 'left'" title="왼쪽 정렬">⁝=</button>
+            <button onclick="document.getElementById('text').style.textAlign = 'center'" title="가운데 정렬">⁝ =</button>
+        </div>
+    </div>
+
+    <div class="editor-container">
+        <input type="hidden" id="memo-title">
+        <textarea id="text"></textarea>
+    </div>
+
+    <script>
+        function setFontSize() {
+            var size = document.getElementById("fontsize").value;
+            var text = document.getElementById("text");
+
+            if (size > 0) {
+                text.style.fontSize = size + "px";
+            }
+        }
+
+        function setFontFamily() {
+            var family = document.getElementById("fontfamily").value;
+            var text = document.getElementById("text");
+
+            text.style.fontFamily = family;
+        }
+
+        function saveTextAsFile() {
+            var textToSave = document.getElementById("text").value;
+            var textAsBlob = new Blob([textToSave], { type: "text/plain" });
+            var fileName = document.getElementById('memo-title').value || "memo";
+            fileName += ".txt";
+
+            var downloadLink = document.createElement("a");
+            downloadLink.download = fileName;
+            downloadLink.innerHTML = "Download File";
+
+            if (window.webkitURL != null) {
+                downloadLink.href = window.webkitURL.createObjectURL(textAsBlob);
+            } else {
+                downloadLink.href = window.URL.createObjectURL(textAsBlob);
+                downloadLink.onclick = destroyClickedElement;
+                downloadLink.style.display = "none";
+                document.body.appendChild(downloadLink);
+            }
+
+            downloadLink.click();
+            window.URL.revokeObjectURL(downloadLink.href);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            var fontSizeInput = document.getElementById("fontsize");
+            var fontFamilySelect = document.getElementById("fontfamily");
+            
+            fontSizeInput.addEventListener('input', setFontSize);
+            fontFamilySelect.addEventListener('change', setFontFamily);
+
+            var saveBtn = document.getElementById('save-btn');
+            var deleteBtn = document.getElementById('delete-btn');
+            deleteBtn.style.display = 'none'; // Hide delete button by default
+
+            var urlParams = new URLSearchParams(window.location.search);
+            var memoId = urlParams.get('id');
+            var memos = JSON.parse(localStorage.getItem('memos')) || [];
+
+            if (memoId) {
+                deleteBtn.style.display = 'inline-block'; // Show delete button
+                var memoToEdit = memos.find(function(m) { return m.id == memoId; });
+                if (memoToEdit) {
+                    document.getElementById('memo-title').value = memoToEdit.title;
+                    document.getElementById('memo-title-header').value = memoToEdit.title;
+                    var textEl = document.getElementById('text');
+                    textEl.value = memoToEdit.content;
+                    textEl.style.fontSize = memoToEdit.fontSize + 'px';
+                    textEl.style.fontFamily = memoToEdit.fontFamily;
+                    textEl.style.textAlign = memoToEdit.textAlign;
+                    document.getElementById('fontsize').value = memoToEdit.fontSize;
+                    document.getElementById('fontfamily').value = memoToEdit.fontFamily;
+                }
+            }
+
+            saveBtn.addEventListener('click', function() {
+                var title = document.getElementById('memo-title').value;
+                if (!title) {
+                    alert('제목을 입력해주세요.');
+                    return;
+                }
+                var text = document.getElementById('text').value;
+                var fontSize = document.getElementById('fontsize').value;
+                var fontFamily = document.getElementById('fontfamily').value;
+                var textAlign = document.getElementById('text').style.textAlign || 'left';
+
+                if (memoId) {
+                    var memoIndex = memos.findIndex(function(m) { return m.id == memoId; });
+                    if (memoIndex !== -1) {
+                        memos[memoIndex].title = title;
+                        memos[memoIndex].content = text;
+                        memos[memoIndex].fontSize = fontSize;
+                        memos[memoIndex].fontFamily = fontFamily;
+                        memos[memoIndex].textAlign = textAlign;
+                        memos[memoIndex].updatedAt = Date.now();
+                    }
+                } else {
+                    var newMemo = {
+                        id: Date.now(),
+                        createdAt: Date.now(),
+                        updatedAt: Date.now(),
+                        title: title,
+                        content: text,
+                        fontSize: fontSize,
+                        fontFamily: fontFamily,
+                        textAlign: textAlign
+                    };
+                    memos.push(newMemo);
+                }
+
+                localStorage.setItem('memos', JSON.stringify(memos));
+                window.location.href = 'index.html';
+            });
+
+            deleteBtn.addEventListener('click', function() {
+                if (memoId && confirm('정말로 이 메모를 삭제하시겠습니까?')) {
+                    var updatedMemos = memos.filter(function(m) {
+                        return m.id != memoId;
+                    });
+                    localStorage.setItem('memos', JSON.stringify(updatedMemos));
+                    window.location.href = 'index.html';
+                }
+            setFontFamily(); // Ensure the textarea's font is set from the selected dropdown value
+            setFontSize(); // Also ensure font size is set
+            });
+        });
+    </script>
+</body>
+</html>
